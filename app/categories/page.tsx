@@ -2,11 +2,13 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { cn } from '@/lib/utils'
 
 interface Genre {
   id: number
   name: string
+  imageUrl?: string | null
 }
 
 export default function CategoriesPage() {
@@ -80,6 +82,16 @@ export default function CategoriesPage() {
                   'flex items-center justify-center'
                 )}
               >
+                {genre.imageUrl && (
+                  <Image
+                    src={genre.imageUrl}
+                    alt={genre.name}
+                    fill
+                    className="object-cover transition-transform duration-300 group-hover:scale-105"
+                    sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                  />
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/20" />
                 <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/10 to-blue-600/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <div className="text-center relative z-10">
                   <h3 className="text-xl sm:text-2xl font-bold text-white group-hover:text-cyan-300 transition-colors">

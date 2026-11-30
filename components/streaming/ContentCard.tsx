@@ -66,8 +66,9 @@ export function ContentCard({ item, priority = false, size = 'md' }: ContentCard
               onError={() => setImageError(true)}
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-slate-800 to-slate-900">
-              <Play className="w-12 h-12 text-slate-600" />
+            <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-slate-800 to-slate-900 p-3 text-center">
+              <Play className="w-8 h-8 text-slate-600 shrink-0" />
+              <p className="text-sm font-semibold text-slate-300 line-clamp-3">{item.title}</p>
             </div>
           )}
 

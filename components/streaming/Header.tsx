@@ -87,11 +87,11 @@ export function Header() {
               ) : (
                 <button
                   onClick={() => setIsSearchOpen(true)}
-                  className="flex items-center gap-2 px-4 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/5 transition-colors"
+                  className="flex items-center gap-2 w-64 px-3 py-2 rounded-lg bg-slate-800/80 border border-slate-700/50 text-slate-400 hover:text-slate-300 hover:border-slate-600 transition-colors"
                   aria-label="Open search"
                 >
-                  <Search className="h-4 w-4" />
-                  <span className="text-sm">Search</span>
+                  <Search className="h-4 w-4 shrink-0" />
+                  <span className="text-sm truncate">Search movies, TV shows...</span>
                 </button>
               )}
             </div>

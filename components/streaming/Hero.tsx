@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { Play, Info, Star, Volume2, VolumeX } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { Title } from '@/lib/types'
+import { ExpandableText } from './ExpandableText'
 
 interface HeroProps {
   items: Title[]
@@ -94,9 +95,13 @@ export function Hero({ items }: HeroProps) {
 
           {/* Description */}
           {current.description && (
-            <p className="text-base sm:text-lg text-slate-300 line-clamp-3 mb-6 text-pretty">
-              {current.description}
-            </p>
+            <div className="mb-6">
+              <ExpandableText
+                key={current.id}
+                text={current.description}
+                className="text-base sm:text-lg text-slate-300 text-pretty"
+              />
+            </div>
           )}
 
           {/* Actions */}

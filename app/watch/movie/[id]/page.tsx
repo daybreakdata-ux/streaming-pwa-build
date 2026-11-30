@@ -6,6 +6,7 @@ import { ArrowLeft, Star, Clock, Calendar, Users } from 'lucide-react'
 import { VideoPlayer } from '@/components/streaming/VideoPlayer'
 import { MoviePlayerTracker } from '@/components/streaming/MoviePlayerTracker'
 import { Carousel } from '@/components/streaming/Carousel'
+import { ExpandableText } from '@/components/streaming/ExpandableText'
 import { LoadingSpinner } from '@/components/streaming/LoadingSpinner'
 
 const TMDB_API_KEY = process.env.TMDB_API_KEY
@@ -196,9 +197,12 @@ export default async function MovieWatchPage({ params }: { params: Promise<{ id:
 
             {/* Description */}
             {movie.description && (
-              <p className="text-slate-300 leading-relaxed mb-8">
-                {movie.description}
-              </p>
+              <div className="mb-8">
+                <ExpandableText
+                  text={movie.description}
+                  className="text-slate-300 leading-relaxed"
+                />
+              </div>
             )}
 
             {/* Cast */}

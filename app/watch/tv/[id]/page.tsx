@@ -8,6 +8,7 @@ import { ArrowLeft, Star, Calendar, Users, ChevronDown, Tv } from 'lucide-react'
 import { VideoPlayer } from '@/components/streaming/VideoPlayer'
 import { AutoplayCountdown } from '@/components/streaming/AutoplayCountdown'
 import { LoadingSpinner } from '@/components/streaming/LoadingSpinner'
+import { ExpandableText } from '@/components/streaming/ExpandableText'
 import { useWatchHistory } from '@/hooks/use-watch-history'
 import { cn } from '@/lib/utils'
 import Loading from './loading'
@@ -19,6 +20,15 @@ interface Season {
   episode_count: number
   air_date: string
   poster_path: string | null
+}
+
+interface Episode {
+  number: number
+  name: string
+  overview: string
+  stillUrl: string | null
+  runtime: number | null
+  airDate: string | null
 }
 
 interface TVDetails {
@@ -50,6 +60,8 @@ function TVWatchContent() {
   const [season, setSeason] = useState(parseInt(searchParams.get('season') || '1'))
   const [episode, setEpisode] = useState(parseInt(searchParams.get('episode') || '1'))
   const [showSeasonDropdown, setShowSeasonDropdown] = useState(false)
+  const [episodes, setEpisodes] = useState<Episode[]>([])
+  const [episodesLoading, setEpisodesLoading] = useState(false)
   const [showAutoplay, setShowAutoplay] = useState(false)
   const [nextEpisode, setNextEpisode] = useState<{ season: number; episode: number } | null>(null)
 
@@ -69,6 +81,27 @@ function TVWatchContent() {
     }
     fetchDetails()
   }, [id])
+
+  // Fetch this season's episodes (titles, stills, synopses) for the list
+  useEffect(() => {
+    async function fetchEpisodes() {
+      setEpisodesLoading(true)
+      try {
+        const response = await fetch(`/api/season?tvId=${id}&season=${season}`)
+        if (response.ok) {
+          const data = await response.json()
+          setEpisodes(data.episodes || [])
+        } else {
+          setEpisodes([])
+        }
+      } catch {
+        setEpisodes([])
+      } finally {
+        setEpisodesLoading(false)
+      }
+    }
+    fetchEpisodes()
+  }, [id, season])
 
   // Update watch history when episode changes
   useEffect(() => {
@@ -216,7 +249,7 @@ function TVWatchContent() {
                         season === s.season_number ? 'bg-cyan-600 text-white' : 'text-slate-300'
                       )}
                     >
-                      {s.name}
+                      {s.name}{' '}
                       <span className="text-sm text-slate-400 ml-2">
                         ({s.episode_count} episodes)
                       </span>
@@ -227,23 +260,83 @@ function TVWatchContent() {
             </div>
           </div>
 
-          {/* Episode Grid */}
-          <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-2">
-            {Array.from({ length: episodeCount }, (_, i) => i + 1).map((ep) => (
-              <button
-                key={ep}
-                onClick={() => setEpisode(ep)}
-                className={cn(
-                  'flex items-center justify-center h-12 rounded-lg font-medium transition-all',
-                  episode === ep
-                    ? 'bg-cyan-600 text-white scale-105'
-                    : 'bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white'
-                )}
-              >
-                {ep}
-              </button>
-            ))}
-          </div>
+          {/* Episode List */}
+          {episodesLoading ? (
+            <div className="space-y-3">
+              {[...Array(3)].map((_, i) => (
+                <div key={i} className="flex gap-4 p-3 rounded-lg bg-slate-800/50 animate-pulse">
+                  <div className="w-32 sm:w-40 aspect-video rounded bg-slate-700 shrink-0" />
+                  <div className="flex-1 space-y-2 py-1">
+                    <div className="h-4 bg-slate-700 rounded w-1/3" />
+                    <div className="h-3 bg-slate-700 rounded w-full" />
+                    <div className="h-3 bg-slate-700 rounded w-2/3" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : episodes.length > 0 ? (
+            <div className="space-y-2 max-h-[480px] overflow-y-auto pr-1">
+              {episodes.map((ep) => (
+                <button
+                  key={ep.number}
+                  onClick={() => setEpisode(ep.number)}
+                  className={cn(
+                    'w-full flex gap-4 p-3 rounded-lg text-left transition-all',
+                    episode === ep.number
+                      ? 'bg-cyan-600/20 ring-1 ring-cyan-500'
+                      : 'bg-slate-800/50 hover:bg-slate-800'
+                  )}
+                >
+                  <div className="relative w-32 sm:w-40 aspect-video rounded overflow-hidden bg-slate-800 shrink-0">
+                    {ep.stillUrl ? (
+                      <Image
+                        src={ep.stillUrl}
+                        alt={ep.name || `Episode ${ep.number}`}
+                        fill
+                        className="object-cover"
+                        sizes="160px"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-2xl font-bold text-slate-500">
+                        {ep.number}
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-white font-semibold truncate">
+                      <span className="text-cyan-400 mr-2">{ep.number}.</span>
+                      {ep.name || `Episode ${ep.number}`}
+                    </p>
+                    <p className="text-xs text-slate-400 mb-1">
+                      {ep.runtime ? `${ep.runtime} min` : ''}
+                      {ep.runtime && ep.airDate ? ' · ' : ''}
+                      {ep.airDate || ''}
+                    </p>
+                    {ep.overview && (
+                      <p className="text-sm text-slate-300 line-clamp-2">{ep.overview}</p>
+                    )}
+                  </div>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-2">
+              {Array.from({ length: episodeCount }, (_, i) => i + 1).map((ep) => (
+                <button
+                  key={ep}
+                  onClick={() => setEpisode(ep)}
+                  className={cn(
+                    'flex items-center justify-center h-12 rounded-lg font-medium transition-all',
+                    episode === ep
+                      ? 'bg-cyan-600 text-white scale-105'
+                      : 'bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white'
+                  )}
+                >
+                  {ep}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="flex flex-col lg:flex-row gap-8">
@@ -316,9 +409,12 @@ function TVWatchContent() {
 
             {/* Description */}
             {show.description && (
-              <p className="text-slate-300 leading-relaxed mb-8">
-                {show.description}
-              </p>
+              <div className="mb-8">
+                <ExpandableText
+                  text={show.description}
+                  className="text-slate-300 leading-relaxed"
+                />
+              </div>
             )}
 
             {/* Cast */}

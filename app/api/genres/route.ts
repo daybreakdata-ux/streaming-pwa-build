@@ -51,9 +51,43 @@ export async function GET(request: NextRequest) {
       }
     }
 
+    // Attach a backdrop image to each genre, taken from the most popular
+    // title in that genre, so the Categories page has real art instead of
+    // bare text tiles. Images are a nice-to-have: if this fails, the
+    // genres still render without them.
+    const genreImages: Record<number, string> = {}
+    const pickImages = (results: { genre_ids?: number[]; backdrop_path?: string | null }[]) => {
+      for (const item of results) {
+        if (!item.backdrop_path) continue
+        for (const gid of item.genre_ids || []) {
+          if (!genreImages[gid]) {
+            genreImages[gid] = `https://image.tmdb.org/t/p/w780${item.backdrop_path}`
+          }
+        }
+      }
+    }
+    try {
+      const [popularMovies, popularTv] = await Promise.all([
+        fetch(`${TMDB_BASE_URL}/movie/popular?api_key=${TMDB_API_KEY}`, {
+          next: { revalidate: 86400 }
+        }).then((r) => (r.ok ? r.json() : null)),
+        fetch(`${TMDB_BASE_URL}/tv/popular?api_key=${TMDB_API_KEY}`, {
+          next: { revalidate: 86400 }
+        }).then((r) => (r.ok ? r.json() : null))
+      ])
+      if (popularMovies?.results) pickImages(popularMovies.results)
+      if (popularTv?.results) pickImages(popularTv.results)
+    } catch {
+      // ignore — genres still render without images
+    }
+
     // Convert to array format
     const genresList = Object.entries(genres)
-      .map(([id, name]) => ({ id: parseInt(id), name }))
+      .map(([id, name]) => ({
+        id: parseInt(id),
+        name,
+        imageUrl: genreImages[parseInt(id)] || null
+      }))
       .sort((a, b) => a.name.localeCompare(b.name))
 
     return NextResponse.json({ genres: genresList })

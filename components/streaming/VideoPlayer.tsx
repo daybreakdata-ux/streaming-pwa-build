@@ -39,8 +39,19 @@ export function VideoPlayer({
   const [error, setError] = useState<string | null>(null)
   const [streamData, setStreamData] = useState<StreamData | null>(null)
   const [useDirectStream, setUseDirectStream] = useState(false)
+  const [playerKey, setPlayerKey] = useState(0)
   const containerRef = useRef<HTMLDivElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
+
+  // Remount the player and re-fetch the stream without reloading the page.
+  // The embed player can also fail inside its own frame (e.g. its
+  // "Verification failed" screen), which the app cannot see — this is the
+  // manual recovery for that too.
+  const reloadPlayer = () => {
+    setError(null)
+    setLoading(true)
+    setPlayerKey((k) => k + 1)
+  }
 
   // Fetch stream data from API
   useEffect(() => {
@@ -101,7 +112,7 @@ export function VideoPlayer({
     }
 
     fetchStream()
-  }, [id, contentType, season, episode])
+  }, [id, contentType, season, episode, playerKey])
 
   const handleFullscreen = async () => {
     if (!containerRef.current) return
@@ -141,7 +152,7 @@ export function VideoPlayer({
               {error}
             </p>
             <button
-              onClick={() => window.location.reload()}
+              onClick={reloadPlayer}
               className="flex items-center gap-2 px-6 py-3 bg-slate-800 hover:bg-slate-700 text-white rounded-lg transition-colors"
             >
               <RefreshCw className="w-4 h-4" />
@@ -155,6 +166,7 @@ export function VideoPlayer({
             {useDirectStream && streamData.streamUrl ? (
               // Direct HLS video player
               <video
+                key={playerKey}
                 ref={videoRef}
                 className="w-full h-full"
                 controls
@@ -180,6 +192,7 @@ export function VideoPlayer({
             ) : (
               // Iframe embed fallback
               <iframe
+                key={playerKey}
                 src={streamData.embedUrl}
                 allowFullScreen
                 className="w-full h-full border-0"
@@ -191,16 +204,26 @@ export function VideoPlayer({
           </>
         )}
 
-        {/* Custom Fullscreen Button */}
+        {/* Player Controls */}
         {!loading && !error && (
-          <button
-            onClick={handleFullscreen}
-            className="absolute top-4 right-4 z-20 p-2 bg-black/60 hover:bg-black/80 text-white rounded-lg transition-all hover:scale-110"
-            title="Toggle fullscreen"
-            aria-label="Toggle fullscreen"
-          >
-            <Maximize className="w-5 h-5" />
-          </button>
+          <div className="absolute top-4 right-4 z-20 flex gap-2">
+            <button
+              onClick={reloadPlayer}
+              className="p-2 bg-black/60 hover:bg-black/80 text-white rounded-lg transition-all hover:scale-110"
+              title="Reload player"
+              aria-label="Reload player"
+            >
+              <RefreshCw className="w-5 h-5" />
+            </button>
+            <button
+              onClick={handleFullscreen}
+              className="p-2 bg-black/60 hover:bg-black/80 text-white rounded-lg transition-all hover:scale-110"
+              title="Toggle fullscreen"
+              aria-label="Toggle fullscreen"
+            >
+              <Maximize className="w-5 h-5" />
+            </button>
+          </div>
         )}
       </div>
     </div>
