@@ -13,14 +13,14 @@ export async function GET(
 
   try {
     const isImdb = /^tt\d{7,9}$/.test(id)
-    const idParam = isImdb ? `imdb=${id}` : `tmdb=${id}`
 
-    let embedUrl = `https://vidsrc-embed.ru/v2/embed/movie?${idParam}`
+    // vidsrc.sh takes the id straight in the path (TMDB or IMDb both work)
+    let embedUrl = `https://vidsrc.sh/embed/movie/${id}`
 
     const dsLang = searchParams.get('ds_lang') || 'en'
     const autoplay = searchParams.get('autoplay') ?? '1'
 
-    embedUrl += `&ds_lang=${dsLang}`
+    embedUrl += `?ds_lang=${dsLang}`
     embedUrl += `&autoplay=${autoplay}`
 
     return NextResponse.json(
