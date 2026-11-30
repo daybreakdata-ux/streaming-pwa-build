@@ -178,10 +178,15 @@ export function VideoPlayer({
                 }}
               />
             ) : (
-              // Iframe embed fallback
+              // Iframe embed fallback. sandbox blocks the embed's popup ads
+              // (no allow-popups) while keeping the player's scripts and
+              // origin working. Do NOT drop allow-same-origin: without it
+              // the origin goes opaque and the player's anti-sandbox check
+              // redirects it to a block page.
               <iframe
                 src={streamData.embedUrl}
                 allowFullScreen
+                sandbox="allow-scripts allow-same-origin"
                 className="w-full h-full border-0"
                 allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
                 title={title || 'Video Player'}
