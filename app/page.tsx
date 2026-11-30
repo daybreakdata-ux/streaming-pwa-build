@@ -131,20 +131,6 @@ export default async function HomePage() {
           </div>
         </div>
       )}
-
-      {/* Footer */}
-      <footer className="border-t border-slate-800 py-12 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <p className="text-slate-400 text-sm">
-              StreamHub - Your streaming destination
-            </p>
-            <p className="text-slate-500 text-xs">
-              Powered by TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.
-            </p>
-          </div>
-        </div>
-      </footer>
     </div>
   )
 }
