@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react'
 import { Loader2, AlertCircle, RefreshCw, Maximize } from 'lucide-react'
+import { trackPlay, startWatchHeartbeat, stopWatchHeartbeat } from '@/lib/streamhub-tracker'
 
 interface VideoPlayerProps {
   contentType: 'movie' | 'tv'
@@ -103,6 +104,12 @@ export function VideoPlayer({
           setUseDirectStream(false)
         }
 
+        // Analytics: record the play + start the watch-time heartbeat.
+        // No-ops until NEXT_PUBLIC_STATS_URL is set on the project.
+        const playInfo = { titleId: id, title, type: contentType, season, episode }
+        trackPlay(playInfo)
+        startWatchHeartbeat(playInfo)
+
         setLoading(false)
       } catch (err) {
         console.error('[VideoPlayer] Error:', err)
@@ -112,6 +119,10 @@ export function VideoPlayer({
     }
 
     fetchStream()
+
+    return () => {
+      stopWatchHeartbeat()
+    }
   }, [id, contentType, season, episode, playerKey])
 
   const handleFullscreen = async () => {
@@ -177,7 +188,10 @@ export function VideoPlayer({
                   console.error('[VideoPlayer] Video error, falling back to iframe')
                   setUseDirectStream(false)
                 }}
+                onPlay={() => startWatchHeartbeat({ titleId: id, title, type: contentType, season, episode })}
+                onPause={() => stopWatchHeartbeat()}
                 onEnded={() => {
+                  stopWatchHeartbeat()
                   if (onVideoEnd) {
                     onVideoEnd()
                   }

@@ -8,6 +8,7 @@ import { Search, X, Loader2 } from 'lucide-react'
 import Image from 'next/image'
 import { searchTitles } from '@/lib/api'
 import type { Title } from '@/lib/types'
+import { trackSearch } from '@/lib/streamhub-tracker'
 
 interface SearchBarProps {
   onClose?: () => void
@@ -78,6 +79,7 @@ export function SearchBar({ onClose, fullPage = false }: SearchBarProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (query.trim()) {
+      trackSearch(query)
       router.push(`/search?q=${encodeURIComponent(query.trim())}`)
       setShowResults(false)
       onClose?.()

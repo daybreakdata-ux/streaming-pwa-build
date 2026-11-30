@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next'
 import { Inter } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { Header } from '@/components/streaming/Header'
+import { Tracker } from '@/components/streaming/Tracker'
 import './globals.css'
 
 const inter = Inter({ 
@@ -53,6 +54,7 @@ export default function RootLayout({
         <link rel="apple-touch-icon" href="/icons/icon-192.png" />
       </head>
       <body className="font-sans antialiased min-h-screen bg-slate-950 text-slate-100">
+        <Tracker />
         <Header />
         <main>{children}</main>
         <Analytics />

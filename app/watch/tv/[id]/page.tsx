@@ -9,6 +9,7 @@ import { VideoPlayer } from '@/components/streaming/VideoPlayer'
 import { AutoplayCountdown } from '@/components/streaming/AutoplayCountdown'
 import { LoadingSpinner } from '@/components/streaming/LoadingSpinner'
 import { ExpandableText } from '@/components/streaming/ExpandableText'
+import { trackEpisode } from '@/lib/streamhub-tracker'
 import { useWatchHistory } from '@/hooks/use-watch-history'
 import { cn } from '@/lib/utils'
 import Loading from './loading'
@@ -279,7 +280,10 @@ function TVWatchContent() {
               {episodes.map((ep) => (
                 <button
                   key={ep.number}
-                  onClick={() => setEpisode(ep.number)}
+                  onClick={() => {
+                    trackEpisode({ titleId: id, title: show.title, type: 'tv', season, episode: ep.number })
+                    setEpisode(ep.number)
+                  }}
                   className={cn(
                     'w-full flex gap-4 p-3 rounded-lg text-left transition-all',
                     episode === ep.number
@@ -324,7 +328,10 @@ function TVWatchContent() {
               {Array.from({ length: episodeCount }, (_, i) => i + 1).map((ep) => (
                 <button
                   key={ep}
-                  onClick={() => setEpisode(ep)}
+                  onClick={() => {
+                  trackEpisode({ titleId: id, title: show.title, type: 'tv', season, episode: ep })
+                  setEpisode(ep)
+                }}
                   className={cn(
                     'flex items-center justify-center h-12 rounded-lg font-medium transition-all',
                     episode === ep
