@@ -140,12 +140,13 @@ export function VideoPlayer({
   }
 
   return (
-    <div 
-      ref={containerRef}
-      className="relative w-full aspect-video bg-black shadow-2xl shadow-black/50" 
-      style={{ borderRadius: '0.75rem' }}
-    >
-      <div className="absolute inset-0 rounded-xl overflow-hidden">
+    <div>
+      <div
+        ref={containerRef}
+        className="relative w-full aspect-video bg-black shadow-2xl shadow-black/50"
+        style={{ borderRadius: '0.75rem' }}
+      >
+        <div className="absolute inset-0 rounded-xl overflow-hidden">
         {loading && (
           <div className="absolute inset-0 bg-slate-900 flex items-center justify-center z-10 pointer-events-none">
             <div className="flex flex-col items-center gap-4">
@@ -217,29 +218,38 @@ export function VideoPlayer({
             )}
           </>
         )}
-
-        {/* Player Controls */}
-        {!loading && !error && (
-          <div className="absolute top-4 right-4 z-20 flex gap-2">
-            <button
-              onClick={reloadPlayer}
-              className="p-2 bg-black/60 hover:bg-black/80 text-white rounded-lg transition-all hover:scale-110"
-              title="Reload player"
-              aria-label="Reload player"
-            >
-              <RefreshCw className="w-5 h-5" />
-            </button>
-            <button
-              onClick={handleFullscreen}
-              className="p-2 bg-black/60 hover:bg-black/80 text-white rounded-lg transition-all hover:scale-110"
-              title="Toggle fullscreen"
-              aria-label="Toggle fullscreen"
-            >
-              <Maximize className="w-5 h-5" />
-            </button>
-          </div>
-        )}
+        </div>
       </div>
+
+      {/* Player controls — below the player, never over the video.
+          They used to be an always-visible overlay on the player, which
+          covered the video 24/7 and stayed on screen in fullscreen on
+          mobile. Moving them under the player keeps them out of the
+          video and out of fullscreen (fullscreen only shows the player
+          container above). Exit fullscreen with the back button/gesture
+          or the embed's own fullscreen control. */}
+      {!loading && !error && (
+        <div className="mt-3 flex items-center justify-end gap-2">
+          <button
+            onClick={reloadPlayer}
+            className="flex items-center gap-2 px-3 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm rounded-lg transition-colors"
+            title="Reload player"
+            aria-label="Reload player"
+          >
+            <RefreshCw className="w-4 h-4" />
+            Reload
+          </button>
+          <button
+            onClick={handleFullscreen}
+            className="flex items-center gap-2 px-3 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm rounded-lg transition-colors"
+            title="Toggle fullscreen"
+            aria-label="Toggle fullscreen"
+          >
+            <Maximize className="w-4 h-4" />
+            Fullscreen
+          </button>
+        </div>
+      )}
     </div>
   )
 }
