@@ -1,120 +1,22 @@
 import { Hero } from '@/components/streaming/Hero'
 import { Carousel } from '@/components/streaming/Carousel'
 import { KeepWatchingCarousel } from '@/components/streaming/KeepWatchingCarousel'
-import type { Title } from '@/lib/types'
-
-const TMDB_API_KEY = process.env.TMDB_API_KEY
-const TMDB_BASE_URL = 'https://api.themoviedb.org/3'
-
-async function fetchFromTMDB(endpoint: string): Promise<Title[]> {
-  if (!TMDB_API_KEY) return []
-  
-  try {
-    // Fetch 3 pages to get 3x as many items (60 instead of 20)
-    const pages = await Promise.all(
-      [1, 2, 3].map(async (page) => {
-        const url = new URL(`${TMDB_BASE_URL}${endpoint}`)
-        url.searchParams.append('api_key', TMDB_API_KEY)
-        url.searchParams.append('page', page.toString())
-
-        const response = await fetch(url.toString(), {
-          next: { revalidate: 3600 }
-        })
-
-        if (!response.ok) return []
-
-        const data = await response.json()
-        return data.results || []
-      })
-    )
-
-    const allResults = pages.flat()
-
-    // Deduplicate by ID
-    const seenIds = new Set<number>()
-    const deduplicatedResults = allResults.filter((item: Record<string, unknown>) => {
-      const id = item.id as number
-      if (seenIds.has(id)) {
-        return false
-      }
-      seenIds.add(id)
-      return true
-    })
-
-    return deduplicatedResults.map((item: Record<string, unknown>) => ({
-      id: item.id,
-      tmdbId: item.id,
-      title: item.title || item.name,
-      type: item.media_type || (endpoint.includes('/tv/') ? 'tv' : 'movie'),
-      posterUrl: item.poster_path
-        ? `https://image.tmdb.org/t/p/w500${item.poster_path}`
-        : null,
-      backdropUrl: item.backdrop_path
-        ? `https://image.tmdb.org/t/p/w1280${item.backdrop_path}`
-        : null,
-      year: ((item.release_date as string) || (item.first_air_date as string) || '').split('-')[0],
-      rating: item.vote_average as number,
-      description: item.overview as string,
-      genreIds: (item.genre_ids as number[]) || []
-    }))
-  } catch (error) {
-    console.error('TMDB fetch error:', error)
-    return []
-  }
-}
-
-async function getHomeData() {
-  const [trending, popularMovies, topRatedMovies, popularTV, topRatedTV] = await Promise.all([
-    fetchFromTMDB('/trending/all/week'),
-    fetchFromTMDB('/movie/popular'),
-    fetchFromTMDB('/movie/top_rated'),
-    fetchFromTMDB('/tv/popular'),
-    fetchFromTMDB('/tv/top_rated'),
-  ])
-
-  return {
-    trending,
-    popularMovies,
-    topRatedMovies,
-    popularTV,
-    topRatedTV,
-  }
-}
+import { getHomeFeed } from '@/lib/fresh-feed'
 
 export default async function HomePage() {
-  const { trending, popularMovies, topRatedMovies, popularTV, topRatedTV } = await getHomeData()
-
-  const hasContent = trending.length > 0 || popularMovies.length > 0 || popularTV.length > 0
+  const { hero, rows } = await getHomeFeed()
+  const hasContent = rows.length > 0
 
   return (
     <div className="min-h-screen bg-slate-950">
-      {/* Hero Section */}
-      {trending.length > 0 && <Hero items={trending} />}
+      {hero.length > 0 && <Hero items={hero} />}
 
-      {/* Content Carousels */}
       {hasContent ? (
-        <div className={trending.length > 0 ? '-mt-20 relative z-10 pb-16 space-y-2' : 'pt-20 pb-16 space-y-2'}>
+        <div className={hero.length > 0 ? '-mt-20 relative z-10 pb-16 space-y-2' : 'pt-20 pb-16 space-y-2'}>
           <KeepWatchingCarousel />
-          
-          {trending.length > 0 && (
-            <Carousel title="Trending Now" items={trending} size="lg" />
-          )}
-          
-          {popularMovies.length > 0 && (
-            <Carousel title="Popular Movies" items={popularMovies} />
-          )}
-          
-          {popularTV.length > 0 && (
-            <Carousel title="Popular TV Shows" items={popularTV} />
-          )}
-          
-          {topRatedMovies.length > 0 && (
-            <Carousel title="Top Rated Movies" items={topRatedMovies} />
-          )}
-          
-          {topRatedTV.length > 0 && (
-            <Carousel title="Top Rated TV Shows" items={topRatedTV} />
-          )}
+          {rows.map((row) => (
+            <Carousel key={row.title} title={row.title} items={row.items} size={row.size} />
+          ))}
         </div>
       ) : (
         <div className="pt-24 pb-16 px-4 sm:px-6 lg:px-8">
