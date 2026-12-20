@@ -276,7 +276,7 @@ function TVWatchContent() {
               ))}
             </div>
           ) : episodes.length > 0 ? (
-            <div className="space-y-2 max-h-[480px] overflow-y-auto pr-1">
+            <div className="space-y-2 max-h-[640px] overflow-y-auto pr-1">
               {episodes.map((ep) => (
                 <button
                   key={ep.number}
@@ -291,7 +291,7 @@ function TVWatchContent() {
                       : 'bg-slate-800/50 hover:bg-slate-800'
                   )}
                 >
-                  <div className="relative w-32 sm:w-40 aspect-video rounded overflow-hidden bg-slate-800 shrink-0">
+                  <div className="relative w-28 sm:w-40 aspect-video rounded overflow-hidden bg-slate-800 shrink-0">
                     {ep.stillUrl ? (
                       <Image
                         src={ep.stillUrl}
@@ -307,17 +307,17 @@ function TVWatchContent() {
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-white font-semibold truncate">
+                    <p className="text-base sm:text-lg leading-snug text-white font-semibold line-clamp-2">
                       <span className="text-cyan-400 mr-2">{ep.number}.</span>
                       {ep.name || `Episode ${ep.number}`}
                     </p>
-                    <p className="text-xs text-slate-400 mb-1">
+                    <p className="text-sm text-slate-300 mt-0.5 mb-1.5">
                       {ep.runtime ? `${ep.runtime} min` : ''}
                       {ep.runtime && ep.airDate ? ' · ' : ''}
                       {ep.airDate || ''}
                     </p>
                     {ep.overview && (
-                      <p className="text-sm text-slate-300 line-clamp-2">{ep.overview}</p>
+                      <p className="max-w-3xl text-[15px] sm:text-base leading-relaxed text-slate-200 line-clamp-3">{ep.overview}</p>
                     )}
                   </div>
                 </button>
@@ -419,7 +419,7 @@ function TVWatchContent() {
               <div className="mb-8">
                 <ExpandableText
                   text={show.description}
-                  className="text-slate-300 leading-relaxed"
+                  className="max-w-3xl text-base leading-relaxed text-slate-200"
                 />
               </div>
             )}
