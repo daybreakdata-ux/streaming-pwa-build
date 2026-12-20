@@ -4,6 +4,7 @@ import { Inter } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { Header } from '@/components/streaming/Header'
 import { Tracker } from '@/components/streaming/Tracker'
+import { UpdatePrompt } from '@/components/streaming/UpdatePrompt'
 import './globals.css'
 
 const inter = Inter({ 
@@ -58,33 +59,7 @@ export default function RootLayout({
         <Header />
         <main>{children}</main>
         <Analytics />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              if ('serviceWorker' in navigator) {
-                var hadController = !!navigator.serviceWorker.controller;
-                navigator.serviceWorker.addEventListener('controllerchange', function() {
-                  if (!hadController) return;
-                  try {
-                    if (sessionStorage.getItem('streamhub-sw-reloaded')) return;
-                    sessionStorage.setItem('streamhub-sw-reloaded', '1');
-                  } catch (e) {}
-                  window.location.reload();
-                });
-                window.addEventListener('load', function() {
-                  navigator.serviceWorker.register('/sw.js').then(
-                    function(registration) {
-                      registration.update();
-                    },
-                    function(err) {
-                      console.log('ServiceWorker registration failed: ', err);
-                    }
-                  );
-                });
-              }
-            `,
-          }}
-        />
+        <UpdatePrompt />
       </body>
     </html>
   )
