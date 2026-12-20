@@ -200,7 +200,7 @@ export default async function MovieWatchPage({ params }: { params: Promise<{ id:
               <div className="mb-8">
                 <ExpandableText
                   text={movie.description}
-                  className="text-slate-300 leading-relaxed"
+                  className="max-w-3xl text-base leading-relaxed text-slate-200"
                 />
               </div>
             )}
