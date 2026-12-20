@@ -1,9 +1,13 @@
-// StreamHub service worker v2
+// StreamHub service worker v3
 // v1 was cache-first for navigations/HTML and cached '/' at install, so
-// browsers/PWA kept serving the old home page forever. v2 is network-first
+// browsers/PWA kept serving the old home page forever. v2+ is network-first
 // for pages/data and only cache-first for immutable static assets.
-const CACHE_NAME = 'streamhub-v2';
-const STATIC_CACHE = 'streamhub-static-v2';
+// v3 adds the in-app update prompt: a new worker waits instead of
+// force-activating, the page shows an "Update available" button, and
+// tapping it posts SKIP_WAITING here and reloads under the new worker.
+const SW_VERSION = 'streamhub-v3';
+const CACHE_NAME = 'streamhub-v3';
+const STATIC_CACHE = 'streamhub-static-v3';
 const PRECACHE_ASSETS = [
   '/manifest.json',
   '/offline.html',
@@ -14,7 +18,18 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(STATIC_CACHE).then((cache) => cache.addAll(PRECACHE_ASSETS))
   );
-  self.skipWaiting();
+  // No skipWaiting() here: if an older worker controls open pages, this
+  // version stays "waiting" so the page can prompt before updating. On a
+  // first install (no existing controller) it activates immediately anyway.
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+  if (event.data?.type === 'GET_VERSION' && event.ports?.[0]) {
+    event.ports[0].postMessage({ version: SW_VERSION });
+  }
 });
 
 self.addEventListener('activate', (event) => {
