@@ -62,10 +62,19 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             __html: `
               if ('serviceWorker' in navigator) {
+                var hadController = !!navigator.serviceWorker.controller;
+                navigator.serviceWorker.addEventListener('controllerchange', function() {
+                  if (!hadController) return;
+                  try {
+                    if (sessionStorage.getItem('streamhub-sw-reloaded')) return;
+                    sessionStorage.setItem('streamhub-sw-reloaded', '1');
+                  } catch (e) {}
+                  window.location.reload();
+                });
                 window.addEventListener('load', function() {
                   navigator.serviceWorker.register('/sw.js').then(
                     function(registration) {
-                      console.log('ServiceWorker registration successful');
+                      registration.update();
                     },
                     function(err) {
                       console.log('ServiceWorker registration failed: ', err);
